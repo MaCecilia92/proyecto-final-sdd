@@ -1,0 +1,215 @@
+// Interfaz de la conversación · F-COM-001, F-RES-001, F-CON-001
+// ADR-002: el texto de usuario se asigna SOLO con textContent. Nada de innerHTML.
+'use strict';
+
+const URL_API = 'api/conversacion.php';
+const LARGO_MAXIMO = { autor: 100, contenido: 1000 }; // RN-001, RN-002 (el servidor es la autoridad)
+
+// ---------- API ----------
+
+async function pedirConversacion() {
+    const r = await fetch(URL_API, { headers: { Accept: 'application/json' } });
+    const datos = await r.json();
+    if (!datos.ok) throw new Error(datos.error?.mensaje || 'No se pudo cargar la conversación.');
+    return datos.comentarios;
+}
+
+async function enviar(cuerpo) {
+    const r = await fetch(URL_API, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify(cuerpo),
+    });
+    return r.json();
+}
+
+// ---------- Validación en el cliente (espejo de RN-001..RN-004, solo para avisar antes) ----------
+
+function validarCampos(autor, contenido) {
+    const a = autor.trim();
+    const c = contenido.trim();
+    if (a === '') return { campo: 'autor', mensaje: 'El nombre es obligatorio.' };
+    if ([...a].length > LARGO_MAXIMO.autor) return { campo: 'autor', mensaje: 'El nombre puede tener hasta 100 caracteres.' };
+    if (c === '') return { campo: 'contenido', mensaje: 'El texto es obligatorio.' };
+    if ([...c].length > LARGO_MAXIMO.contenido) return { campo: 'contenido', mensaje: 'El texto puede tener hasta 1000 caracteres.' };
+    return null;
+}
+
+// ---------- Dibujo (ADR-002) ----------
+
+function crear(etiqueta, clase, texto) {
+    const nodo = document.createElement(etiqueta);
+    if (clase) nodo.className = clase;
+    if (texto !== undefined) nodo.textContent = texto;
+    return nodo;
+}
+
+function formatearFecha(texto) {
+    const fecha = new Date(texto.replace(' ', 'T'));
+    if (Number.isNaN(fecha.getTime())) return texto;
+    return fecha.toLocaleString('es-AR', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+}
+
+function dibujarCabecera(autor, creadoEn) {
+    const cabecera = crear('div', 'cabecera');
+    cabecera.append(crear('span', 'autor', autor));
+    const fecha = crear('time', 'fecha', formatearFecha(creadoEn));
+    fecha.dateTime = creadoEn.replace(' ', 'T');
+    cabecera.append(fecha);
+    return cabecera;
+}
+
+function dibujarRespuesta(respuesta) {
+    const item = crear('li', 'respuesta');
+    item.dataset.id = respuesta.id;
+    item.append(dibujarCabecera(respuesta.autor, respuesta.creado_en));
+    item.append(crear('p', 'contenido', respuesta.contenido));
+    return item;
+}
+
+function dibujarComentario(comentario) {
+    const tarjeta = crear('article', 'comentario');
+    tarjeta.dataset.id = comentario.id;
+    tarjeta.append(dibujarCabecera(comentario.autor, comentario.creado_en));
+    tarjeta.append(crear('p', 'contenido', comentario.contenido));
+
+    const lista = crear('ul', 'respuestas');
+    lista.setAttribute('aria-label', 'Respuestas');
+    comentario.respuestas.forEach((r) => lista.append(dibujarRespuesta(r))); // RN-007: ya vienen en orden
+    tarjeta.append(lista);
+
+    const botonResponder = crear('button', 'boton boton-enlace', 'Responder');
+    botonResponder.type = 'button';
+    botonResponder.addEventListener('click', () => abrirFormularioRespuesta(tarjeta, comentario.id, botonResponder));
+    tarjeta.append(botonResponder);
+    return tarjeta;
+}
+
+function dibujarConversacion(comentarios) {
+    const contenedor = document.getElementById('conversacion');
+    const totalRespuestas = comentarios.reduce((n, c) => n + c.respuestas.length, 0);
+    document.getElementById('cantidad').textContent =
+        `(${comentarios.length}${totalRespuestas ? ` · ${totalRespuestas} respuestas` : ''})`;
+
+    if (comentarios.length === 0) {
+        contenedor.replaceChildren(crear('p', 'estado', 'Todavía no hay comentarios. ¡Escribí el primero!'));
+        return;
+    }
+    contenedor.replaceChildren(...comentarios.map(dibujarComentario));
+}
+
+async function recargar() {
+    try {
+        dibujarConversacion(await pedirConversacion());
+    } catch (e) {
+        document.getElementById('conversacion').replaceChildren(crear('p', 'estado error', 'No se pudieron cargar los comentarios.'));
+    }
+}
+
+// ---------- Avisos y contador ----------
+
+function mostrarAviso(form, mensaje, tipo) {
+    const aviso = form.querySelector('.aviso');
+    aviso.textContent = mensaje;
+    aviso.className = `aviso aviso-${tipo}`;
+    aviso.hidden = false;
+}
+
+function marcarCampo(form, campo) {
+    form.querySelectorAll('[aria-invalid]').forEach((n) => n.removeAttribute('aria-invalid'));
+    const nodo = campo && form.querySelector(`[name="${campo}"]`);
+    if (nodo) {
+        nodo.setAttribute('aria-invalid', 'true');
+        nodo.focus();
+    }
+}
+
+function conectarContador(textarea, salida) {
+    const actualizar = () => { salida.textContent = `${[...textarea.value].length} / ${LARGO_MAXIMO.contenido}`; };
+    textarea.addEventListener('input', actualizar);
+    actualizar();
+}
+
+// ---------- Envío común a comentario y respuesta ----------
+
+async function enviarFormulario(form, armarCuerpo, alTerminar) {
+    const autor = form.elements.autor.value;
+    const contenido = form.elements.contenido.value;
+    const error = validarCampos(autor, contenido);
+    if (error) {
+        mostrarAviso(form, error.mensaje, 'error');
+        marcarCampo(form, error.campo);
+        return;
+    }
+    const boton = form.querySelector('button[type="submit"]');
+    boton.disabled = true;
+    try {
+        const r = await enviar(armarCuerpo(autor, contenido));
+        if (r.ok) {
+            await alTerminar();
+        } else {
+            mostrarAviso(form, r.error?.mensaje || 'No se pudo publicar.', 'error');
+            marcarCampo(form, r.error?.campo);
+        }
+    } catch (e) {
+        mostrarAviso(form, 'Error de conexión. Probá de nuevo.', 'error');
+    } finally {
+        boton.disabled = false;
+    }
+}
+
+// ---------- Responder (F-RES-001) ----------
+
+function abrirFormularioRespuesta(tarjeta, comentarioId, botonResponder) {
+    if (tarjeta.querySelector('.formulario-respuesta')) return;
+    const form = document.getElementById('plantilla-respuesta').content.firstElementChild.cloneNode(true);
+
+    // Asociar etiquetas con campos (ids únicos por comentario).
+    form.querySelectorAll('.campo').forEach((campo) => {
+        const control = campo.querySelector('input, textarea');
+        control.id = `respuesta-${comentarioId}-${control.name}`;
+        campo.querySelector('label').htmlFor = control.id;
+    });
+
+    form.querySelector('[data-cancelar]').addEventListener('click', () => {
+        form.remove();
+        botonResponder.hidden = false;
+        botonResponder.focus();
+    });
+    form.addEventListener('submit', (ev) => {
+        ev.preventDefault();
+        enviarFormulario(
+            form,
+            (autor, contenido) => ({ accion: 'publicar_respuesta', comentario_id: comentarioId, autor, contenido }),
+            recargar,
+        );
+    });
+
+    botonResponder.hidden = true;
+    tarjeta.append(form);
+    form.elements.autor.focus();
+}
+
+// ---------- Publicar (F-COM-001) ----------
+
+function iniciar() {
+    const form = document.getElementById('form-comentario');
+    conectarContador(document.getElementById('comentario-contenido'), document.querySelector('[data-contador-de="comentario-contenido"]'));
+    form.addEventListener('submit', (ev) => {
+        ev.preventDefault();
+        enviarFormulario(
+            form,
+            (autor, contenido) => ({ accion: 'publicar_comentario', autor, contenido }),
+            async () => {
+                form.elements.contenido.value = '';
+                form.elements.contenido.dispatchEvent(new Event('input'));
+                marcarCampo(form, null);
+                mostrarAviso(form, 'Comentario publicado.', 'ok');
+                await recargar();
+            },
+        );
+    });
+    recargar();
+}
+
+document.addEventListener('DOMContentLoaded', iniciar);

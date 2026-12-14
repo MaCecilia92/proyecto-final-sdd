@@ -1,0 +1,22 @@
+{
+  "mcpServers": {
+    "mysql-lectura": {
+      "command": "npx",
+      "args": ["-y", "@benborla29/mcp-server-mysql"],
+      "env": {
+        "MYSQL_HOST": "127.0.0.1",
+        "MYSQL_PORT": "3306",
+        "MYSQL_USER": "mcp_lectura",
+        "MYSQL_PASS": "${MCP_LECTURA_PASS}",
+        "MYSQL_DB": "app_comentarios_sdd",
+        "ALLOW_INSERT_OPERATION": "false",
+        "ALLOW_UPDATE_OPERATION": "false",
+        "ALLOW_DELETE_OPERATION": "false"
+      }
+    },
+    "engram": {
+      "command": "engram",
+      "args": ["mcp"]
+    }
+  }
+}

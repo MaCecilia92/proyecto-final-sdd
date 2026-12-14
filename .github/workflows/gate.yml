@@ -1,0 +1,55 @@
+# Gate de CI (S11). Ningún cambio llega a main si esto no termina en verde.
+# Fase 5 del método: verificar con gate y auditoría.
+name: gate
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: raiz-ci
+        ports: ["3306:3306"]
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -praiz-ci"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+
+    env:
+      DB_HOST: 127.0.0.1
+      DB_PORT: "3306"
+      DB_USER: root
+      DB_PASS: raiz-ci
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: PHP 8.3
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          extensions: pdo_mysql, mbstring
+          coverage: none
+
+      - name: Autenticación compatible con PDO (MySQL 8 sin SSL)
+        run: >-
+          mysql -h 127.0.0.1 -uroot -praiz-ci -e
+          "ALTER USER 'root'@'%' IDENTIFIED WITH mysql_native_password BY 'raiz-ci';"
+
+      - name: Sintaxis PHP
+        run: find . -name '*.php' -print0 | xargs -0 -n1 php -l
+
+      - name: Auditoría de trazabilidad (spec ↔ tests ↔ código ↔ ADR)
+        run: php tests/auditoria_trazabilidad.php
+
+      - name: Evaluador externo (criterios de aceptación contra MySQL real)
+        run: php tests/run.php
+
+      - name: Log del servidor si algo falló
+        if: failure()
+        run: cat /tmp/servidor_test.log || true

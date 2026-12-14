@@ -1,0 +1,130 @@
+# 💬 App de Comentarios · Proyecto final SDD
+
+Proyecto final del trayecto **Arquitectos de Orquestación e Ingeniería IA** (Silicon Misiones).
+Es la App de Comentarios rehecha **de punta a punta con desarrollo guiado por especificación (SDD)**:
+cada línea de código sale de un requisito escrito en EARS, de una decisión registrada y de un test
+que se escribió antes.
+
+**Entrega 1:** publicar un comentario y responder a un comentario.
+
+```
+php tests/auditoria_trazabilidad.php   →  PASA  (21 criterios con test · 10 requisitos trazados)
+php tests/run.php                      →  PASA  (21/21)
+```
+
+---
+
+## 🧭 El método, fase por fase
+
+Es el orden en que se encara un pedido nuevo. Entre paréntesis, la semana del curso que lo respalda.
+
+| # | Fase | Artefactos en este repo |
+|---|---|---|
+| 0 | **Diagnóstico:** por qué falla el vibe coding (S1–S2) | [`docs/00-diagnostico-base.md`](docs/00-diagnostico-base.md): 8 síntomas reales de la versión base |
+| 1 | **Especificar el requisito en EARS** (S3) | [`specs/001-conversacion/requirements.md`](specs/001-conversacion/requirements.md): 10 requisitos, 8 reglas, 21 criterios |
+| 2 | **Diseñar y registrar la decisión (ADR)** (S4) | [`design.md`](specs/001-conversacion/design.md) (D-01…D-11) y [`docs/adr/`](docs/adr/) (ADR-001…004) |
+| 3 | **Dar contexto y reglas al agente** (S5, S8) | [`AGENTS.md`](AGENTS.md), [`api/AGENTS.md`](api/AGENTS.md), skills [`migracion-sql`](.claude/skills/migracion-sql/SKILL.md) y [`feature-sdd`](.claude/skills/feature-sdd/SKILL.md) |
+| 4 | **Planificar y ejecutar con datos reales** (S6, S7, S9, S10) | [`plan-conexion-mcp.md`](docs/plan-conexion-mcp.md), [`.mcp.json`](.mcp.json), [`plan-orquestacion.md`](docs/plan-orquestacion.md), [`memoria-hitl.md`](docs/memoria-hitl.md), [`.claude/settings.json`](.claude/settings.json) |
+| 5 | **Verificar con gate y auditoría** (S11) | [`tests/`](tests/) y [`.github/workflows/gate.yml`](.github/workflows/gate.yml) |
+| 6 | **Registrar y entregar con trazabilidad** (S12) | [`trazabilidad.md`](specs/001-conversacion/trazabilidad.md), [`registro-iteraciones.md`](docs/registro-iteraciones.md) |
+
+### Qué técnica resuelve qué problema
+
+| Problema | Técnica | Dónde está |
+|---|---|---|
+| El agente inventa tablas y columnas que no existen | Servidor MCP sobre datos reales (S7) | `.mcp.json`, `sql/usuario_mcp_lectura.sql` |
+| El agente responde distinto cada vez porque no tiene reglas | AGENTS.md + Skills (S8) | `AGENTS.md`, `.claude/skills/` |
+| Nadie escribió qué debe hacer el sistema | requirements.md en EARS (S3) | `specs/001-conversacion/requirements.md` |
+| Una decisión se pierde al cerrar la sesión | Memoria (Engram) + HITL (S10) | `docs/memoria-hitl.md` |
+| Un cambio rompe algo y se publica sin que nadie lo note | Gate + auditoría en CI (S11) | `.github/workflows/gate.yml` |
+| El diseño cambió y no quedó el porqué | design.md + ADR (S4) | `docs/adr/` |
+
+### Qué decide qué
+- La **spec** manda: si el código, una regla o una memoria la contradicen, gana la spec.
+- **AGENTS.md** tiene solo lo que vale para toda tarea; lo puntual va a un **Skill**.
+- Lo que no se puede deshacer lo frena un **control técnico** (permisos, usuario de solo lectura),
+  no una instrucción.
+- El agente no decide si terminó: lo decide un **evaluador** que no puede modificar.
+
+---
+
+## 🚀 Cómo correrlo
+
+**Requisitos:** PHP 8 con `pdo_mysql` y `mbstring`, y MySQL 8 o MariaDB 10.6+ (XAMPP alcanza).
+
+### 1. Base de datos
+En phpMyAdmin o en la terminal:
+```sql
+CREATE DATABASE app_comentarios_sdd CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE app_comentarios_sdd;
+-- y después ejecutá el contenido de sql/schema.sql
+```
+Por defecto se conecta como `root` sin contraseña a `127.0.0.1:3306`. Para cambiarlo, mirá
+[`.env.example`](.env.example).
+
+### 2. La app
+```bash
+php -S localhost:8080
+```
+Abrí <http://localhost:8080>. En XAMPP también funciona copiando la carpeta a `htdocs/`.
+
+### 3. Los tests
+```bash
+php tests/auditoria_trazabilidad.php   # no necesita base
+php tests/run.php                      # crea y BORRA la base app_comentarios_test
+```
+El evaluador levanta la API con el servidor integrado de PHP y le habla por HTTP, como lo haría
+la interfaz. Para cambiar el usuario o la contraseña: `DB_USER=… DB_PASS=… php tests/run.php`.
+
+---
+
+## ⚙️ Stack y estructura
+
+PHP 8 · MySQL 8 · HTML + CSS + JS vanilla. **Sin frameworks, sin bundlers, sin dependencias.**
+
+```
+├── AGENTS.md                       reglas para el agente (cada una con su origen)
+├── index.html                      formulario + conversación
+├── config.php                      conexión desde variables de entorno
+├── api/
+│   ├── AGENTS.md                   reglas de la capa de aplicación
+│   ├── conversacion.php            único punto de entrada (GET consulta, POST publica)
+│   ├── validacion.php              único punto de validación
+│   ├── publicacion_comentario.php  F-COM-001
+│   ├── publicacion_respuesta.php   F-RES-001
+│   ├── consulta_conversacion.php   F-CON-001 (solo lectura)
+│   └── acceso_datos.php            único lugar con SQL (consultas preparadas)
+├── js/conversacion.js              interfaz (textContent, nunca innerHTML)
+├── css/style.css
+├── sql/
+│   ├── schema.sql                  tablas comentario + respuesta
+│   └── usuario_mcp_lectura.sql     usuario de solo lectura para el MCP
+├── specs/001-conversacion/         requirements · design · trazabilidad
+├── docs/                           diagnóstico, ADR, MCP, orquestación, memoria/HITL, registro
+├── tests/                          evaluador externo + auditoría (el agente no los toca)
+├── .claude/                        settings.json (permisos) y skills
+├── .mcp.json                       MCP de MySQL (solo lectura) + Engram
+└── .github/workflows/gate.yml      gate de CI
+```
+
+## 🔌 API
+
+| Pedido | Resultado |
+|---|---|
+| `GET api/conversacion.php` | `200` con los comentarios y sus respuestas |
+| `POST` `{accion: "publicar_comentario", autor, contenido}` | `201 {id}` · `400` |
+| `POST` `{accion: "publicar_respuesta", comentario_id, autor, contenido}` | `201 {id}` · `400` · `404` |
+| Cualquier otro método | `405` |
+
+Detalle completo en [`design.md` §4](specs/001-conversacion/design.md#4-contrato-de-la-api).
+
+## 🗺️ Próximas entregas
+
+Cada una sigue el Skill [`feature-sdd`](.claude/skills/feature-sdd/SKILL.md) con su propia carpeta
+`specs/NNN-…/`:
+- **002 · Autoría y borrado:** requiere autenticación (ver ADR-003 y DA-02).
+- **003 · Respuestas a respuestas:** revisa ADR-001 (DA-01).
+
+---
+
+*Trayecto Arquitectos de Orquestación e Ingeniería IA · Mgter. Ing. Agustín Encina · 2026*
