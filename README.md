@@ -148,10 +148,37 @@ Este proyecto parte del material del trayecto **Arquitectos de Orquestación e I
 
 ## 🗺️ Próximas entregas
 
-Cada una sigue el Skill [`feature-sdd`](.claude/skills/feature-sdd/SKILL.md) con su propia carpeta
-`specs/NNN-…/`:
-- **002 · Autoría y borrado:** requiere autenticación (ver ADR-003 y DA-02).
-- **003 · Respuestas a respuestas:** revisa ADR-001 (DA-01).
+Esta sección es una hoja de ruta: dice qué podría hacerse después y cómo. Todavía no está hecho.
+
+**Cada una sigue el Skill [`feature-sdd`](.claude/skills/feature-sdd/SKILL.md) con su propia carpeta `specs/NNN-…/`**
+
+Cada funcionalidad nueva se trabaja con el mismo método que esta primera entrega. Primero se
+escriben los requisitos en EARS, después las decisiones, los tests y recién al final el código. El
+Skill `feature-sdd` (en `.claude/skills/`) es la receta paso a paso de ese método. «Su propia
+carpeta» significa que cada funcionalidad tiene su spec separada: la actual está en
+`specs/001-conversacion/`, la próxima iría en `specs/002-…/`, y así. El número ordena las entregas.
+
+**002 · Autoría y borrado: requiere autenticación (ver ADR-003 y DA-02)**
+
+La app base dejaba que cualquiera borrara cualquier comentario. Se quitó, y el porqué está en el
+[**ADR-003**](docs/adr/ADR-003-sin-borrado-sin-autenticacion.md): para que solo el autor pueda
+borrar lo suyo, la app tiene que saber quién es cada usuario, y hoy no hay cuentas. El nombre se
+escribe a mano, así que cualquiera puede poner «María». La **DA-02** es la «duda abierta 2» del
+[`requirements.md`](specs/001-conversacion/requirements.md#6-dudas-abiertas), que deja anotada esa
+pregunta sin resolver. La entrega 002 sería agregar usuarios y, recién con eso, el borrado de lo
+propio.
+
+**003 · Respuestas a respuestas: revisa ADR-001 (DA-01)**
+
+Hoy se puede responder a un comentario, pero no a una respuesta: hay un solo nivel. Fue una
+decisión a propósito, registrada en el [**ADR-001**](docs/adr/ADR-001-tabla-respuesta.md). Las
+respuestas van en su propia tabla, que solo puede apuntar a comentarios. La **DA-01** es la duda
+abierta que pregunta si algún día va a hacer falta anidar más. Si se pide, hay que **revisar** el
+ADR-001, es decir, escribir un ADR nuevo que lo reemplace y cambiar la base de datos, porque la
+estructura actual no lo permite.
+
+En pocas palabras, cada próxima entrega queda conectada con la decisión que la limita hoy y con la
+duda donde se anotó.
 
 ---
 
