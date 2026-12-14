@@ -71,3 +71,47 @@ Comentario → respuesta de Juan → dos respuestas a Juan (Ana, y Leo con `<b>G
   sola respuesta directa.
 - **0 botones «Responder»** dentro del nivel 2 (RF-ANI-007).
 - `<b>` mostrado como texto: 0 elementos creados. Sin errores en la consola.
+
+## Entrega 3 · Spec 002 Validación y control del contenido · 2026-12-14
+
+**Cómo empezó:** antes de escribir la spec se probó la API con textos que *se ven* vacíos. Los vacíos
+ASCII ya se rechazaban, pero se guardaban (201) textos hechos de espacio duro, espacio de ancho cero,
+espacio ideográfico, BOM, un carácter de control y tildes sueltas. Esa tabla es la sección 1 de la
+spec 002.
+
+| # | Qué se hizo | Evaluador | Auditoría | Nota |
+|---|---|---|---|---|
+| 0 | Spec 002, ADR-006, `tests/casos_validacion.php` y control 6b de la auditoría, **sin tocar `api/`**. | **FALLA 10/44** | FALLA (falta trazabilidad; `trim()` en `validacion.php`) | Esperado. Ya pasaban CA-VAL-09, 11 y 12: son los que comprueban que la regla nueva **no rechace de más** (emoji, saltos internos, invisible en el medio). |
+| 1 | `recortar_texto()`, `tiene_caracter_visible()`, `tiene_control_no_permitido()` en `validacion.php`. | **PASA 44/44** | FALLA | Quedaba un `trim()` usado solo para elegir el mensaje (D-21). La auditoría lo marcó. |
+| 2 | Ese `trim()` se reemplazó por una comprobación explícita de espacios ASCII. | PASA | FALLA (falta trazabilidad 002) | — |
+| 3 | `specs/002-…/trazabilidad.md`. | PASA | **FALLA** (1) | Falso positivo: la auditoría exigía trazar en la 002 el CA-COM-02, que la spec 002 solo **menciona**. |
+| 4 | La auditoría cuenta solo los IDs que cada spec **define** en sus tablas. | PASA | **PASA** | 3 specs · 44 criterios · 23 requisitos. Se comprobó que sigue detectando un criterio sin trazar. Cambio en `tests/` revisado por una persona. |
+
+Al ser una regla centralizada (D-05), **un solo cambio** en `validacion.php` cubrió comentarios,
+respuestas de nivel 1 y de nivel 2, y el nombre del autor.
+
+### Prueba de mutación (entrega 3)
+
+| Mutación | Lo detectó |
+|---|---|
+| Volver a `trim()` (como en la entrega 1) | CA-VAL-08, CA-VAL-13 y el control 6b de la auditoría |
+| Vacío = cadena vacía, sin comprobar caracteres visibles | CA-VAL-04 (tildes sueltas) |
+| No rechazar caracteres de control | CA-VAL-10 |
+| Visible = solo letras y números (sin signos ni símbolos) | CA-VAL-09 (rechazaba «👍» y «...») |
+
+La regla de JavaScript (D-22) se probó en Node con los mismos 12 casos que la de PHP, y dio el mismo
+resultado en todos.
+
+### Prueba de la interfaz en un navegador (RF-VAL-006)
+Se interceptaron los pedidos de red mientras se intentaba publicar:
+
+| Intento | Pedidos enviados | Campo marcado | Aviso |
+|---|---|---|---|
+| Contenido de espacios duros | 0 | contenido | «El texto no puede tener solo espacios o caracteres invisibles.» |
+| Contenido de espacio de ancho cero + BOM | 0 | contenido | ídem |
+| Autor de espacios duros | 0 | autor | «El nombre no puede tener solo espacios o caracteres invisibles.» |
+| Texto con carácter de control | 0 | contenido | «El texto tiene caracteres no permitidos.» |
+| Respuesta de nivel 2 de espacios de ancho cero | 0 | contenido | ídem al primero |
+| «␣¡Esto sí se publica!␣» con invisibles en los extremos | 1 | — | Publicado como «¡Esto sí se publica!» |
+
+Sin errores en la consola.

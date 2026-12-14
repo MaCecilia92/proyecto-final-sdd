@@ -25,8 +25,9 @@
 
 - Todo SQL vive en `api/acceso_datos.php` y usa consultas preparadas. *(origen: D-07)*
 - Toda validación pasa por `api/validacion.php`. *(origen: D-05)*
-- Largos con `mb_strlen`; recortar con `trim` **antes** de validar; nunca `empty()` para decidir si
-  un texto está vacío. *(origen: D-06, diagnóstico #1 y #2)*
+- Largos con `mb_strlen`; recortar con `recortar_texto()` (no `trim`, que solo conoce espacios ASCII)
+  **antes** de validar; un texto está vacío si no tiene caracteres visibles (`tiene_caracter_visible()`),
+  nunca con `empty()`. *(origen: D-06, D-18, D-19, ADR-006, diagnóstico #1 y #2)*
 - En `js/`, el texto de usuario se asigna solo con `textContent`. **Prohibido** asignar a
   `innerHTML` o `outerHTML`, o usar `insertAdjacentHTML`. *(origen: ADR-002)*
 - No agregues DELETE ni edición. *(origen: ADR-003)*

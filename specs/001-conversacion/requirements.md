@@ -38,7 +38,7 @@ un comentario**, más la consulta que los muestra juntos.
 |---|---|
 | RN-001 | El **autor** es obligatorio y tiene como máximo **100 caracteres**. |
 | RN-002 | El **contenido** es obligatorio y tiene como máximo **1000 caracteres**. |
-| RN-003 | Antes de validar, se recortan los espacios del principio y del final. Un texto que solo tiene espacios cuenta como vacío. |
+| RN-003 | Antes de validar, se recortan los espacios del principio y del final. Un texto que solo tiene espacios cuenta como vacío. **Precisada por la spec 002** ([RN-VAL-001, RN-VAL-002](../002-validacion-contenido/requirements.md)): «espacio» incluye los espacios Unicode y los caracteres invisibles, y vacío = sin ningún carácter visible. |
 | RN-004 | Los largos se cuentan en **caracteres**, no en bytes («ñ», tildes y emojis cuentan como uno). |
 | RN-005 | Una respuesta pertenece a **un solo comentario existente**. ~~Hay un único nivel: no se responde a una respuesta.~~ **Modificada por la spec 003** ([RN-ANI-001](../003-respuestas-anidadas/requirements.md)): hay dos niveles. |
 | RN-006 | Todo texto ingresado por un usuario se muestra **como texto**: nunca se interpreta como HTML ni se ejecuta. |

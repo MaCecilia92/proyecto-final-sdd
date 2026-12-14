@@ -7,10 +7,11 @@ que se escribió antes.
 
 **Entrega 1:** publicar un comentario y responder a un comentario.
 **Entrega 2:** responder a una respuesta (segundo nivel de respuestas).
+**Entrega 3:** validación del contenido: no se aceptan textos vacíos, ni los que solo tienen espacios o caracteres invisibles.
 
 ```
-php tests/auditoria_trazabilidad.php   →  PASA  (2 specs · 31 criterios con test · 17 requisitos trazados)
-php tests/run.php                      →  PASA  (31/31)
+php tests/auditoria_trazabilidad.php   →  PASA  (3 specs · 44 criterios con test · 23 requisitos trazados)
+php tests/run.php                      →  PASA  (44/44)
 bash tests/verificar_migraciones.sh    →  PASA
 ```
 
@@ -23,12 +24,12 @@ Es el orden en que se encara un pedido nuevo. Entre paréntesis, la semana del c
 | # | Fase | Artefactos en este repo |
 |---|---|---|
 | 0 | **Diagnóstico:** por qué falla el vibe coding (S1–S2) | [`docs/00-diagnostico-base.md`](docs/00-diagnostico-base.md): 8 síntomas reales de la versión base |
-| 1 | **Especificar el requisito en EARS** (S3) | [`specs/001-conversacion/requirements.md`](specs/001-conversacion/requirements.md) y [`specs/003-respuestas-anidadas/requirements.md`](specs/003-respuestas-anidadas/requirements.md): 17 requisitos, 31 criterios |
-| 2 | **Diseñar y registrar la decisión (ADR)** (S4) | [`design.md` 001](specs/001-conversacion/design.md) (D-01…D-11), [`design.md` 003](specs/003-respuestas-anidadas/design.md) (D-12…D-17) y [`docs/adr/`](docs/adr/) (ADR-001…005) |
+| 1 | **Especificar el requisito en EARS** (S3) | [001](specs/001-conversacion/requirements.md), [002](specs/002-validacion-contenido/requirements.md) y [003](specs/003-respuestas-anidadas/requirements.md): 23 requisitos, 44 criterios |
+| 2 | **Diseñar y registrar la decisión (ADR)** (S4) | [`design.md` 001](specs/001-conversacion/design.md) (D-01…D-11), [`design.md` 003](specs/003-respuestas-anidadas/design.md) (D-12…D-17), [`design.md` 002](specs/002-validacion-contenido/design.md) (D-18…D-23) y [`docs/adr/`](docs/adr/) (ADR-001…006) |
 | 3 | **Dar contexto y reglas al agente** (S5, S8) | [`AGENTS.md`](AGENTS.md), [`api/AGENTS.md`](api/AGENTS.md), skills [`migracion-sql`](.claude/skills/migracion-sql/SKILL.md) y [`feature-sdd`](.claude/skills/feature-sdd/SKILL.md) |
 | 4 | **Planificar y ejecutar con datos reales** (S6, S7, S9, S10) | [`plan-conexion-mcp.md`](docs/plan-conexion-mcp.md), [`.mcp.json`](.mcp.json), [`plan-orquestacion.md`](docs/plan-orquestacion.md), [`memoria-hitl.md`](docs/memoria-hitl.md), [`.claude/settings.json`](.claude/settings.json) |
 | 5 | **Verificar con gate y auditoría** (S11) | [`tests/`](tests/) (evaluador, auditoría y migraciones) y [`.github/workflows/gate.yml`](.github/workflows/gate.yml) |
-| 6 | **Registrar y entregar con trazabilidad** (S12) | `trazabilidad.md` de [001](specs/001-conversacion/trazabilidad.md) y [003](specs/003-respuestas-anidadas/trazabilidad.md), [`registro-iteraciones.md`](docs/registro-iteraciones.md) |
+| 6 | **Registrar y entregar con trazabilidad** (S12) | `trazabilidad.md` de [001](specs/001-conversacion/trazabilidad.md), [002](specs/002-validacion-contenido/trazabilidad.md) y [003](specs/003-respuestas-anidadas/trazabilidad.md), [`registro-iteraciones.md`](docs/registro-iteraciones.md) |
 
 ### Qué técnica resuelve qué problema
 
@@ -108,6 +109,7 @@ PHP 8 · MySQL 8 · HTML + CSS + JS vanilla. **Sin frameworks, sin bundlers, sin
 │   ├── migraciones/                cambios de esquema para bases existentes
 │   └── usuario_mcp_lectura.sql     usuario de solo lectura para el MCP
 ├── specs/001-conversacion/         requirements · design · trazabilidad
+├── specs/002-validacion-contenido/ qué es un texto vacío (Unicode)
 ├── specs/003-respuestas-anidadas/  segundo nivel de respuestas
 ├── docs/                           diagnóstico, ADR, MCP, orquestación, memoria/HITL, registro
 ├── tests/                          evaluador externo + auditoría (el agente no los toca)
@@ -168,15 +170,14 @@ Skill `feature-sdd` (en `.claude/skills/`) es la receta paso a paso de ese méto
 carpeta» significa que cada funcionalidad tiene su spec separada: la actual está en
 `specs/001-conversacion/`, la próxima iría en `specs/002-…/`, y así. El número ordena las entregas.
 
-**002 · Autoría y borrado: requiere autenticación (ver ADR-003 y DA-02)**
+**002 · Validación y control del contenido** · ✅ **Hecha**
 
-La app base dejaba que cualquiera borrara cualquier comentario. Se quitó, y el porqué está en el
-[**ADR-003**](docs/adr/ADR-003-sin-borrado-sin-autenticacion.md): para que solo el autor pueda
-borrar lo suyo, la app tiene que saber quién es cada usuario, y hoy no hay cuentas. El nombre se
-escribe a mano, así que cualquiera puede poner «María». La **DA-02** es la «duda abierta 2» del
-[`requirements.md`](specs/001-conversacion/requirements.md#6-dudas-abiertas), que deja anotada esa
-pregunta sin resolver. La entrega 002 sería agregar usuarios y, recién con eso, el borrado de lo
-propio.
+Los comentarios vacíos ya se rechazaban desde la entrega 1, pero solo si estaban hechos de espacios
+comunes. Al probarlo apareció un hueco: un texto de espacios duros, espacios de ancho cero u otros
+caracteres invisibles se guardaba y aparecía como una tarjeta en blanco. La
+[spec 002](specs/002-validacion-contenido/requirements.md) define «vacío» como «sin ningún carácter
+visible» ([**ADR-006**](docs/adr/ADR-006-texto-visible-unicode.md)) y vale para comentarios,
+respuestas de los dos niveles y el nombre del autor. La interfaz avisa antes de enviar.
 
 **003 · Respuestas a respuestas: revisa ADR-001 (DA-01)** · ✅ **Hecha**
 
@@ -186,6 +187,16 @@ resolvió la DA-01, y el [**ADR-005**](docs/adr/ADR-005-segundo-nivel-de-respues
 parte del ADR-001 que fijaba un solo nivel. La base se actualiza con una migración que no toca los
 datos existentes. No se puede responder a una respuesta de segundo nivel: si algún día hace falta
 un tercero, va en otra spec (DA-ANI-01).
+
+**004 · Autoría y borrado: requiere autenticación (ver ADR-003 y DA-02)**
+
+La app base dejaba que cualquiera borrara cualquier comentario. Se quitó, y el porqué está en el
+[**ADR-003**](docs/adr/ADR-003-sin-borrado-sin-autenticacion.md): para que solo el autor pueda
+borrar lo suyo, la app tiene que saber quién es cada usuario, y hoy no hay cuentas. El nombre se
+escribe a mano, así que cualquiera puede poner «María». La **DA-02** es la «duda abierta 2» del
+[`requirements.md`](specs/001-conversacion/requirements.md#6-dudas-abiertas), que deja anotada esa
+pregunta sin resolver. La entrega 004 sería agregar usuarios y, recién con eso, el borrado de lo
+propio. (Antes figuraba como 002; se corrió para darle ese número a la validación.)
 
 En pocas palabras, cada próxima entrega queda conectada con la decisión que la limita hoy y con la
 duda donde se anotó.

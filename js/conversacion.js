@@ -23,16 +23,25 @@ async function enviar(cuerpo) {
     return r.json();
 }
 
-// ---------- Validación en el cliente (espejo de RN-001..RN-004, solo para avisar antes) ----------
+// ---------- Validación en el cliente (espejo de la spec 001 y la spec 002, solo para avisar antes) ----------
+// D-22: misma regla que api/validacion.php. El servidor sigue siendo la autoridad.
+
+const RE_EXTREMOS = /^[\s\p{Z}\p{Cf}]+|[\s\p{Z}\p{Cf}]+$/gu; // D-19
+const RE_VISIBLE = /[\p{L}\p{N}\p{P}\p{S}]/u;                 // D-18
+const RE_CONTROL = /[^\P{Cc}\n\r\t]/u;                         // D-20
+const RE_SOLO_ESPACIOS_ASCII = /^[ \t\n\r\v]*$/;               // D-21
+
+function validarTexto(valor, campo, nombre) {
+    if (RE_SOLO_ESPACIOS_ASCII.test(valor)) return { campo, mensaje: `El ${nombre} es obligatorio.` };
+    const recortado = valor.replace(RE_EXTREMOS, '');
+    if (!RE_VISIBLE.test(recortado)) return { campo, mensaje: `El ${nombre} no puede tener solo espacios o caracteres invisibles.` };
+    if (RE_CONTROL.test(recortado)) return { campo, mensaje: `El ${nombre} tiene caracteres no permitidos.` };
+    if ([...recortado].length > LARGO_MAXIMO[campo]) return { campo, mensaje: `El ${nombre} puede tener hasta ${LARGO_MAXIMO[campo]} caracteres.` };
+    return null;
+}
 
 function validarCampos(autor, contenido) {
-    const a = autor.trim();
-    const c = contenido.trim();
-    if (a === '') return { campo: 'autor', mensaje: 'El nombre es obligatorio.' };
-    if ([...a].length > LARGO_MAXIMO.autor) return { campo: 'autor', mensaje: 'El nombre puede tener hasta 100 caracteres.' };
-    if (c === '') return { campo: 'contenido', mensaje: 'El texto es obligatorio.' };
-    if ([...c].length > LARGO_MAXIMO.contenido) return { campo: 'contenido', mensaje: 'El texto puede tener hasta 1000 caracteres.' };
-    return null;
+    return validarTexto(autor, 'autor', 'nombre') || validarTexto(contenido, 'contenido', 'texto');
 }
 
 // ---------- Dibujo (ADR-002) ----------
