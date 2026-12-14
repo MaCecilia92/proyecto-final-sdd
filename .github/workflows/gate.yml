@@ -1,5 +1,5 @@
-# Gate de CI (S11). Ningún cambio llega a main si esto no termina en verde.
-# Fase 5 del método: verificar con gate y auditoría.
+# Gate de CI (S11). Ningún cambio llega a main si los tres jobs no terminan en verde.
+# Un job por capa, uno por agente (docs/plan-orquestacion.md), más el de integración.
 name: gate
 
 on:
@@ -7,7 +7,11 @@ on:
   pull_request:
 
 jobs:
-  gate:
+  # ---------------------------------------------------------------------------
+  # Capa backend · agente `backend` · api/, sql/, config.php
+  # ---------------------------------------------------------------------------
+  backend:
+    name: backend (PHP + MySQL 8)
     runs-on: ubuntu-latest
 
     services:
@@ -42,10 +46,7 @@ jobs:
           "ALTER USER 'root'@'%' IDENTIFIED WITH mysql_native_password BY 'raiz-ci';"
 
       - name: Sintaxis PHP
-        run: find . -name '*.php' -print0 | xargs -0 -n1 php -l
-
-      - name: Auditoría de trazabilidad (spec ↔ tests ↔ código ↔ ADR)
-        run: php tests/auditoria_trazabilidad.php
+        run: find . -name '*.php' -not -path './tests/frontend/*' -print0 | xargs -0 -n1 php -l
 
       - name: Evaluador externo (criterios de aceptación contra MySQL real)
         run: php tests/run.php
@@ -56,3 +57,64 @@ jobs:
       - name: Log del servidor si algo falló
         if: failure()
         run: cat /tmp/servidor_test.log || true
+
+  # ---------------------------------------------------------------------------
+  # Capa frontend · agente `frontend` · js/, css/, index.html
+  # Sin PHP ni base: la API se simula con el contrato de design.md (ADR-007).
+  # ---------------------------------------------------------------------------
+  frontend:
+    name: frontend (navegador)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: tests/frontend
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: tests/frontend/package-lock.json
+
+      - name: Sintaxis JS
+        working-directory: .
+        run: for f in js/*.js; do node --check "$f"; done
+
+      - name: Dependencias de los tests (solo tests/frontend, ADR-007)
+        run: npm ci
+
+      - name: Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Tests de navegador (CA-ANI-11, CA-VAL-14, CA-CON-02)
+        run: npx playwright test
+
+      - name: Capturas y trazas si algo falló
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-test-results
+          path: tests/frontend/test-results/
+          retention-days: 7
+
+  # ---------------------------------------------------------------------------
+  # Integración · lo que comparten las dos capas (S9: gate de integración, S12)
+  # ---------------------------------------------------------------------------
+  integracion:
+    name: integración (trazabilidad y reglas de las dos capas)
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: PHP 8.3
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          coverage: none
+
+      - name: Auditoría (spec ↔ tests de back y front ↔ código ↔ ADR)
+        run: php tests/auditoria_trazabilidad.php

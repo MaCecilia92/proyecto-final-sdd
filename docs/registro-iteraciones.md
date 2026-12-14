@@ -115,3 +115,26 @@ Se interceptaron los pedidos de red mientras se intentaba publicar:
 | «␣¡Esto sí se publica!␣» con invisibles en los extremos | 1 | — | Publicado como «¡Esto sí se publica!» |
 
 Sin errores en la consola.
+
+## Separación por capa · CI y agentes front/back · 2026-12-14
+
+**Por qué:** el gate era un solo job, y tres criterios que solo se cumplen en el navegador
+(RF-ANI-007, RF-VAL-006 y la parte de interfaz de RF-CON-002) se probaban **a mano**. Si alguien
+los rompía, el CI seguía en verde. Además, el paso 4 del método pide reglas por carpeta, y las del
+front estaban mezcladas en el `AGENTS.md` de la raíz.
+
+| # | Qué se hizo | Resultado | Nota |
+|---|---|---|---|
+| 1 | `js/AGENTS.md`; agentes `.claude/agents/backend.md` y `frontend.md`; `plan-orquestacion.md` repartido por capa. | — | El plan marca lo que los dos agentes comparten aunque no compartan archivos: el contrato de la API y la regla de validación. |
+| 2 | CA-ANI-11 y CA-VAL-14 en las specs; `tests/frontend/` con Playwright y la API simulada (ADR-007). | **FALLA 2/9** | Problema del test, no de la app: la etiqueta «Respuesta» también coincidía con la lista «Respuestas a Juan». |
+| 3 | Búsqueda por etiqueta exacta. | **PASA 9/9** | — |
+| 4 | La auditoría cuenta los IDs de `tests/frontend/*.spec.js`. | PASA | 46 criterios con test. Se comprobó que detecta un criterio del front sin test. |
+| 5 | `gate.yml` con tres jobs: `backend`, `frontend` e `integracion`. | — | Ver el resultado del CI en el PR. |
+
+### Prueba de mutación del front
+
+| Mutación en `js/conversacion.js` | Lo detectó |
+|---|---|
+| Botón «Responder» también en el nivel 2 | CA-ANI-11 |
+| Sin validación en el cliente | CA-VAL-14 (los 5 casos inválidos) |
+| `innerHTML` en vez de `textContent` | CA-CON-02 (test de navegador) y control 4 de la auditoría |

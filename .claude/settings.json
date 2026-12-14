@@ -24,6 +24,9 @@
     "allow": [
       "Bash(php tests/run.php)",
       "Bash(php tests/auditoria_trazabilidad.php)",
+      "Bash(bash tests/verificar_migraciones.sh)",
+      "Bash(npm test)",
+      "Bash(npx playwright test:*)",
       "Bash(php -l:*)",
       "Bash(git status)",
       "Bash(git diff:*)"

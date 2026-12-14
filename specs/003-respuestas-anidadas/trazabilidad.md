@@ -11,7 +11,7 @@
 | RF-ANI-004 | CA-ANI-06 | `tests/casos_anidadas.php` | `api/validacion.php` (`validar_respuesta_padre_id`) | D-05 |
 | RF-ANI-005 | CA-ANI-08 (+ todos los CA-RES de la spec 001) | `tests/casos_anidadas.php`, `tests/casos_respuesta.php` | `api/publicacion_respuesta.php` | D-13 |
 | RF-ANI-006 | CA-ANI-02, CA-ANI-10 | `tests/casos_anidadas.php` | `api/consulta_conversacion.php`, `api/acceso_datos.php` | D-17 |
-| RF-ANI-007 | Prueba de navegador (`docs/registro-iteraciones.md`) | — (el evaluador no ejecuta JS) | `js/conversacion.js` (`dibujarRespuesta`) | ADR-002 |
+| RF-ANI-007 | CA-ANI-11 | `tests/frontend/interfaz.spec.js` (job `frontend`) | `js/conversacion.js` (`dibujarRespuesta`) | ADR-002, ADR-007 |
 
 Las reglas de texto del nivel 2 (RN-ANI-003) se verifican con **CA-ANI-07** y usan la misma
 `api/validacion.php` que la spec 001.

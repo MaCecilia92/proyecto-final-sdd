@@ -1,0 +1,11 @@
+{
+  "name": "app-comentarios-tests-frontend",
+  "private": true,
+  "description": "Tests de navegador del front. Solo para tests: la app no usa npm (ADR-007).",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0"
+  }
+}
