@@ -18,7 +18,7 @@
 | D-03 | **No hay borrado** en esta versión: la API no acepta DELETE. | Mantener el DELETE de la base; borrar «con el nombre del autor» (cualquiera puede escribir cualquier nombre). | Diagnóstico #4, alcance | [ADR-003](../../docs/adr/ADR-003-sin-borrado-sin-autenticacion.md) |
 | D-04 | **Un único punto de entrada** `api/conversacion.php`: GET consulta, POST con `accion` publica comentario o respuesta. | Un archivo por operación (multiplica headers, conexión y manejo de errores). | RF-API-001, RF-API-002 | — |
 | D-05 | **Un único módulo de validación** `api/validacion.php`, usado por comentario y respuesta. | Validar en cada módulo (las reglas se separan con el tiempo: diagnóstico #1 y #2). | RN-001 a RN-004, RF-RES-003 | — |
-| D-06 | Largos con `mb_strlen(…, 'UTF-8')`; recorte con `trim` **antes** de validar; vacío = cadena vacía tras recortar (no `empty()`). | `strlen` y `empty()` de la base. | RN-003, RN-004 | — |
+| D-06 | Largos con `mb_strlen(…, 'UTF-8')`; recorte con `trim` **antes** de validar; vacío = cadena vacía tras recortar (no `empty()`). **Precisada por D-18 y D-19 (spec 002, ADR-006):** recorte Unicode y vacío = sin caracteres visibles. | `strlen` y `empty()` de la base. | RN-003, RN-004 | — |
 | D-07 | Todo acceso a la base pasa por `api/acceso_datos.php` con **consultas preparadas** (PDO). | SQL armado con concatenación. | Seguridad, AGENTS.md | — |
 | D-08 | La conversación se arma con **dos consultas** (comentarios y respuestas) y se agrupa en PHP. | Una consulta por comentario (N+1); `JSON_ARRAYAGG` (depende del motor). | RF-CON-001, RN-007 | — |
 | D-09 | La base se valida **también** con `CHECK` y claves foráneas, como segunda barrera. | Confiar solo en PHP. | RN-001, RN-002, RN-005, RN-008 | — |

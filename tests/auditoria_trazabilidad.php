@@ -67,7 +67,9 @@ foreach ($specs as $dir) {
         $problemas[] = "specs/{$nombre} no tiene trazabilidad.md.";
         continue;
     }
-    foreach (array_merge(ids('/RF-[A-Z]{3}-\d{3}/', $req_spec), ids('/CA-[A-Z]{3}-\d{2}/', $req_spec)) as $id) {
+    // Solo los IDs que esta spec DEFINE (primera columna de sus tablas), no los que menciona de otras.
+    preg_match_all('/^\|\s*((?:RF|CA)-[A-Z]{3}-\d{2,3})\s*\|/m', $req_spec, $definidos);
+    foreach (array_unique($definidos[1]) as $id) {
         if (strpos($traza, $id) === false) {
             $problemas[] = "{$id} no aparece en specs/{$nombre}/trazabilidad.md.";
         }
@@ -107,6 +109,11 @@ foreach (glob("{$raiz}/api/*.php") as $f) {
 $controles++;
 if (preg_match('/\b(empty|strlen)\s*\(/', codigo_sin_comentarios("{$raiz}/api/validacion.php"))) {
     $problemas[] = 'D-06: validacion.php usa empty() o strlen(); usar trim + === \'\' y mb_strlen.';
+}
+
+// 6b. ADR-006: validacion.php no usa trim() (solo conoce espacios ASCII).
+if (preg_match('/(?<![\w>])trim\s*\(/', codigo_sin_comentarios("{$raiz}/api/validacion.php"))) {
+    $problemas[] = 'ADR-006: validacion.php usa trim(); usar recortar_texto() (recorte Unicode).';
 }
 
 // 7. ADR-003: la API no ofrece borrado.
