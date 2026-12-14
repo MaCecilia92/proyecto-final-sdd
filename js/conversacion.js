@@ -59,11 +59,26 @@ function dibujarCabecera(autor, creadoEn) {
     return cabecera;
 }
 
-function dibujarRespuesta(respuesta) {
-    const item = crear('li', 'respuesta');
+// Spec 003: nivel 1 = responde a un comentario; nivel 2 = responde a una respuesta (máximo).
+function dibujarRespuesta(respuesta, nivel) {
+    const item = crear('li', `respuesta nivel-${nivel}`);
     item.dataset.id = respuesta.id;
     item.append(dibujarCabecera(respuesta.autor, respuesta.creado_en));
     item.append(crear('p', 'contenido', respuesta.contenido));
+
+    if (nivel === 1) {
+        const hijas = crear('ul', 'respuestas respuestas-nivel-2');
+        hijas.setAttribute('aria-label', `Respuestas a ${respuesta.autor}`);
+        (respuesta.respuestas || []).forEach((r) => hijas.append(dibujarRespuesta(r, 2))); // RN-ANI-004
+        item.append(hijas);
+
+        const boton = crear('button', 'boton boton-enlace', 'Responder');
+        boton.type = 'button';
+        boton.setAttribute('aria-label', `Responder a ${respuesta.autor}`);
+        boton.addEventListener('click', () => abrirFormularioRespuesta(item, respuesta.comentario_id, respuesta.id, boton));
+        item.append(boton);
+    }
+    // RF-ANI-007: en el nivel 2 no se ofrece «Responder».
     return item;
 }
 
@@ -75,19 +90,20 @@ function dibujarComentario(comentario) {
 
     const lista = crear('ul', 'respuestas');
     lista.setAttribute('aria-label', 'Respuestas');
-    comentario.respuestas.forEach((r) => lista.append(dibujarRespuesta(r))); // RN-007: ya vienen en orden
+    comentario.respuestas.forEach((r) => lista.append(dibujarRespuesta(r, 1))); // RN-007: ya vienen en orden
     tarjeta.append(lista);
 
     const botonResponder = crear('button', 'boton boton-enlace', 'Responder');
     botonResponder.type = 'button';
-    botonResponder.addEventListener('click', () => abrirFormularioRespuesta(tarjeta, comentario.id, botonResponder));
+    botonResponder.addEventListener('click', () => abrirFormularioRespuesta(tarjeta, comentario.id, null, botonResponder));
     tarjeta.append(botonResponder);
     return tarjeta;
 }
 
 function dibujarConversacion(comentarios) {
     const contenedor = document.getElementById('conversacion');
-    const totalRespuestas = comentarios.reduce((n, c) => n + c.respuestas.length, 0);
+    const totalRespuestas = comentarios.reduce(
+        (n, c) => n + c.respuestas.reduce((m, r) => m + 1 + (r.respuestas || []).length, 0), 0);
     document.getElementById('cantidad').textContent =
         `(${comentarios.length}${totalRespuestas ? ` · ${totalRespuestas} respuestas` : ''})`;
 
@@ -160,14 +176,16 @@ async function enviarFormulario(form, armarCuerpo, alTerminar) {
 
 // ---------- Responder (F-RES-001) ----------
 
-function abrirFormularioRespuesta(tarjeta, comentarioId, botonResponder) {
-    if (tarjeta.querySelector('.formulario-respuesta')) return;
+// respuestaPadreId === null → nivel 1 (responde al comentario); si no, nivel 2 (spec 003).
+function abrirFormularioRespuesta(contenedor, comentarioId, respuestaPadreId, botonResponder) {
+    if (contenedor.querySelector(':scope > .formulario-respuesta')) return;
     const form = document.getElementById('plantilla-respuesta').content.firstElementChild.cloneNode(true);
 
-    // Asociar etiquetas con campos (ids únicos por comentario).
+    // Asociar etiquetas con campos (ids únicos por destino).
+    const destino = respuestaPadreId === null ? `c${comentarioId}` : `r${respuestaPadreId}`;
     form.querySelectorAll('.campo').forEach((campo) => {
         const control = campo.querySelector('input, textarea');
-        control.id = `respuesta-${comentarioId}-${control.name}`;
+        control.id = `respuesta-${destino}-${control.name}`;
         campo.querySelector('label').htmlFor = control.id;
     });
 
@@ -180,13 +198,17 @@ function abrirFormularioRespuesta(tarjeta, comentarioId, botonResponder) {
         ev.preventDefault();
         enviarFormulario(
             form,
-            (autor, contenido) => ({ accion: 'publicar_respuesta', comentario_id: comentarioId, autor, contenido }),
+            (autor, contenido) => {
+                const cuerpo = { accion: 'publicar_respuesta', comentario_id: comentarioId, autor, contenido };
+                if (respuestaPadreId !== null) cuerpo.respuesta_padre_id = respuestaPadreId;
+                return cuerpo;
+            },
             recargar,
         );
     });
 
     botonResponder.hidden = true;
-    tarjeta.append(form);
+    contenedor.append(form);
     form.elements.autor.focus();
 }
 

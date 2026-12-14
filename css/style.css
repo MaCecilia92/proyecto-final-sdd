@@ -102,3 +102,8 @@ input:focus-visible, textarea:focus-visible, .boton:focus-visible {
 
 .pie { margin-top: calc(var(--espacio) * 3); font-size: .85rem; color: var(--texto-suave); text-align: center; }
 code { font-size: .85em; }
+
+/* Spec 003 · segundo nivel de respuestas */
+.respuestas-nivel-2 { margin-top: .35rem; padding-left: .85rem; border-left-style: dashed; }
+.respuesta.nivel-2 .autor { font-size: .95rem; }
+.respuesta .formulario-respuesta { margin-top: .5rem; }

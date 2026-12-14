@@ -38,12 +38,27 @@ function bd_existe_comentario(int $id): bool
     return $st->fetchColumn() !== false;
 }
 
-function bd_insertar_respuesta(int $comentario_id, string $autor, string $contenido): int
+/** Spec 003: $respuesta_padre_id null = nivel 1. */
+function bd_insertar_respuesta(int $comentario_id, ?int $respuesta_padre_id, string $autor, string $contenido): int
 {
-    $sql = 'INSERT INTO respuesta (comentario_id, autor, contenido) VALUES (:comentario_id, :autor, :contenido)';
+    $sql = 'INSERT INTO respuesta (comentario_id, respuesta_padre_id, autor, contenido)
+            VALUES (:comentario_id, :respuesta_padre_id, :autor, :contenido)';
     $st = bd_conexion()->prepare($sql);
-    $st->execute([':comentario_id' => $comentario_id, ':autor' => $autor, ':contenido' => $contenido]);
+    $st->bindValue(':comentario_id', $comentario_id, PDO::PARAM_INT);
+    $st->bindValue(':respuesta_padre_id', $respuesta_padre_id, $respuesta_padre_id === null ? PDO::PARAM_NULL : PDO::PARAM_INT);
+    $st->bindValue(':autor', $autor);
+    $st->bindValue(':contenido', $contenido);
+    $st->execute();
     return (int) bd_conexion()->lastInsertId();
+}
+
+/** Spec 003: la respuesta con ese id, o null si no existe. */
+function bd_buscar_respuesta(int $id): ?array
+{
+    $st = bd_conexion()->prepare('SELECT id, comentario_id, respuesta_padre_id FROM respuesta WHERE id = :id');
+    $st->execute([':id' => $id]);
+    $fila = $st->fetch();
+    return $fila === false ? null : $fila;
 }
 
 /** RN-007: más reciente primero; desempata el orden de alta. */
@@ -53,9 +68,10 @@ function bd_listar_comentarios(): array
     return bd_conexion()->query($sql)->fetchAll();
 }
 
-/** RN-007: dentro de un comentario, más antigua primero. */
+/** RN-007 y RN-ANI-004: dentro de cada comentario o respuesta, más antigua primero. */
 function bd_listar_respuestas(): array
 {
-    $sql = 'SELECT id, comentario_id, autor, contenido, creado_en FROM respuesta ORDER BY comentario_id, creado_en ASC, id ASC';
+    $sql = 'SELECT id, comentario_id, respuesta_padre_id, autor, contenido, creado_en
+            FROM respuesta ORDER BY comentario_id, creado_en ASC, id ASC';
     return bd_conexion()->query($sql)->fetchAll();
 }

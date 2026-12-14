@@ -48,8 +48,12 @@ function bd(): PDO
 
 function vaciar_base(): void
 {
+    // Solo en la base _test. Sin claves foráneas durante la limpieza: si un bug dejó crear una
+    // respuesta de nivel 3, el borrado no debe fallar y arrastrar a los casos siguientes.
+    bd()->exec('SET FOREIGN_KEY_CHECKS = 0');
     bd()->exec('DELETE FROM respuesta');
     bd()->exec('DELETE FROM comentario');
+    bd()->exec('SET FOREIGN_KEY_CHECKS = 1');
 }
 
 function contar(string $tabla): int

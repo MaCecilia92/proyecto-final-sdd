@@ -1,6 +1,6 @@
 # ADR-001 · Las respuestas van en una tabla propia
 
-- **Estado:** Aceptada · 2026-12-14
+- **Estado:** Aceptada · 2026-12-14 · **Reemplazada parcialmente por [ADR-005](ADR-005-segundo-nivel-de-respuestas.md)**: la tabla propia se mantiene, pero ahora hay dos niveles.
 - **Origen:** RF-RES-001, RN-005 · Decisión D-01 de `design.md`
 
 ## Contexto
