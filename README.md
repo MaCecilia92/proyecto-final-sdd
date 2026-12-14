@@ -118,6 +118,34 @@ PHP 8 · MySQL 8 · HTML + CSS + JS vanilla. **Sin frameworks, sin bundlers, sin
 
 Detalle completo en [`design.md` §4](specs/001-conversacion/design.md#4-contrato-de-la-api).
 
+## 📚 Base y créditos
+
+Este proyecto parte del material del trayecto **Arquitectos de Orquestación e Ingeniería IA**
+(Silicon Misiones), dictado por el **Mgter. Ing. Agustín Encina**.
+
+**Qué se tomó del curso**
+- **La app base de la Semana 1** (`api/comments.php`, `js/app.js`, tabla `comments`). Su código
+  no se reutilizó: sirvió como punto de partida del diagnóstico
+  ([`docs/00-diagnostico-base.md`](docs/00-diagnostico-base.md)).
+- **El método SDD y su orden de fases**, tal como los presenta el curso semana a semana (S1–S12) y
+  la guía del trabajo final integrador.
+- **Las convenciones del repositorio de referencia del curso:** IDs `F-xxx`, `RN-xxx`, `CA` en
+  Dado/Cuando/Entonces y `D-xx`; reglas de `AGENTS.md` con su origen; evaluador externo que el
+  agente no modifica; tope de iteraciones.
+- **La estructura de módulos y varios nombres de archivo** descritos en el README del curso:
+  `conversacion.php`, `validacion.php`, `publicacion_comentario.php`, `publicacion_respuesta.php`,
+  `consulta_conversacion.php`, `acceso_datos.php`, `plan-conexion-mcp.md`, `memoria-hitl.md`,
+  `plan-orquestacion.md`, `usuario_mcp_lectura.sql`, el skill `migracion-sql` y el uso de Engram
+  como memoria.
+
+**Qué es propio de este proyecto**
+- El contenido de la spec: requisitos EARS, reglas de negocio, 21 criterios de aceptación y dudas
+  abiertas.
+- Las decisiones D-01…D-11 y los ADR-001…004.
+- Todo el código: API PHP, esquema SQL, interfaz y estilos.
+- El evaluador de caja negra, la auditoría de trazabilidad y el gate de CI.
+- El diagnóstico de la versión base, la prueba de mutación y el registro de iteraciones.
+
 ## 🗺️ Próximas entregas
 
 Cada una sigue el Skill [`feature-sdd`](.claude/skills/feature-sdd/SKILL.md) con su propia carpeta
