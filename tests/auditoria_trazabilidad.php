@@ -5,7 +5,6 @@
 declare(strict_types=1);
 
 $raiz = dirname(__DIR__);
-$spec = "{$raiz}/specs/001-conversacion";
 $problemas = [];
 $controles = 0;
 
@@ -33,9 +32,14 @@ function ids(string $patron, string $texto): array
     return array_values(array_unique($m[0]));
 }
 
-$requisitos   = leer("{$spec}/requirements.md");
-$diseno       = leer("{$spec}/design.md");
-$trazabilidad = leer("{$spec}/trazabilidad.md");
+// Todas las specs: specs/NNN-nombre/{requirements,design,trazabilidad}.md
+$specs = glob("{$raiz}/specs/*", GLOB_ONLYDIR);
+$requisitos = '';
+$diseno = '';
+foreach ($specs as $dir) {
+    $requisitos .= leer("{$dir}/requirements.md");
+    $diseno     .= leer("{$dir}/design.md");
+}
 $tests = '';
 foreach (glob("{$raiz}/tests/casos_*.php") as $f) {
     $tests .= leer($f);
@@ -53,11 +57,20 @@ foreach (array_diff($ca_tests, $ca_spec) as $id) {
     $problemas[] = "{$id} tiene test pero no está en requirements.md.";
 }
 
-// 2. Cada requisito RF y cada criterio CA aparece en la matriz de trazabilidad.
+// 2. Cada requisito RF y cada criterio CA aparece en la matriz de trazabilidad de SU spec.
 $controles++;
-foreach (array_merge(ids('/RF-[A-Z]{3}-\d{3}/', $requisitos), $ca_spec) as $id) {
-    if (strpos($trazabilidad, $id) === false) {
-        $problemas[] = "{$id} no aparece en trazabilidad.md.";
+foreach ($specs as $dir) {
+    $req_spec = leer("{$dir}/requirements.md");
+    $traza    = leer("{$dir}/trazabilidad.md");
+    $nombre   = basename($dir);
+    if ($traza === '') {
+        $problemas[] = "specs/{$nombre} no tiene trazabilidad.md.";
+        continue;
+    }
+    foreach (array_merge(ids('/RF-[A-Z]{3}-\d{3}/', $req_spec), ids('/CA-[A-Z]{3}-\d{2}/', $req_spec)) as $id) {
+        if (strpos($traza, $id) === false) {
+            $problemas[] = "{$id} no aparece en specs/{$nombre}/trazabilidad.md.";
+        }
     }
 }
 
@@ -104,7 +117,7 @@ if (preg_match('/\bDELETE\b/', codigo_sin_comentarios("{$raiz}/api/acceso_datos.
 
 echo "Auditoría de trazabilidad · {$controles} controles\n" . str_repeat('-', 60) . "\n";
 if ($problemas === []) {
-    printf("  %d criterios con test · %d requisitos trazados\n", count($ca_spec), count(ids('/RF-[A-Z]{3}-\d{3}/', $requisitos)));
+    printf("  %d specs · %d criterios con test · %d requisitos trazados\n", count($specs), count($ca_spec), count(ids('/RF-[A-Z]{3}-\d{3}/', $requisitos)));
     echo "PASA\n";
     exit(0);
 }

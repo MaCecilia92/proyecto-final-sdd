@@ -40,3 +40,34 @@ Con Chromium sin pantalla (Playwright): se publicaron dos comentarios, uno con
 - La CSP de `index.html` bloqueó el `eval` de la herramienta de pruebas: hubo que usar esperas
   sin evaluar código. Confirma que la política está activa.
 - Sin errores en la consola.
+
+## Entrega 2 · Spec 003 Respuestas anidadas (segundo nivel) · 2026-12-14
+
+| # | Qué se hizo | Evaluador | Auditoría | Nota |
+|---|---|---|---|---|
+| 0 | Spec 003, ADR-005, migración, `schema.sql` y `tests/casos_anidadas.php`, **sin tocar `api/`**. | **FALLA 8/31** | FALLA (falta trazabilidad 003) | Esperado. Los 21 de la entrega 1 siguen en PASA: el cambio de esquema no rompió nada. CA-ANI-07 y CA-ANI-09 ya pasan: los cubren la validación existente y la nueva clave foránea. |
+| 1 | `validacion.php`, `acceso_datos.php`, `publicacion_respuesta.php`, `consulta_conversacion.php`. | **PASA 31/31** | FALLA (falta trazabilidad 003) | — |
+| 2 | `specs/003-…/trazabilidad.md`; la auditoría ahora recorre todas las specs. | PASA | **PASA** | 2 specs · 31 criterios · 17 requisitos. |
+| 3 | `tests/verificar_migraciones.sh` + paso nuevo en el gate. | PASA | PASA | Migración: PASA. |
+| 4 | La limpieza entre casos desactiva las claves foráneas (solo en la base `_test`). | PASA | PASA | Lo mostró la prueba de mutación (abajo). Cambio en `tests/` hecho y revisado por una persona. |
+
+### Prueba de mutación (entrega 2)
+
+| Mutación | Criterios que fallaron |
+|---|---|
+| Sin control de profundidad (se puede crear un nivel 3) | CA-ANI-03. **Antes del paso 4** fallaban además los 28 casos siguientes, porque la limpieza no podía borrar el nivel 3. Se detectaba el bug, pero el informe quedaba lleno de ruido. |
+| No comparar el comentario del padre | CA-ANI-05 (la clave foránea igual frena el guardado: el código devuelve 500 en vez de 404) |
+| Mostrar el nivel 2 como nivel 1 | CA-ANI-10 |
+| `schema.sql` sin la clave foránea nueva | `verificar_migraciones.sh`: «la base migrada no quedó igual a sql/schema.sql» |
+
+### Migración sobre una base real de la entrega 1
+La base de desarrollo, creada con el esquema anterior, se actualizó con
+`sql/migraciones/20261214_003_respuestas_anidadas.sql`, sin reinstalar. La migración corrió dos
+veces sin error y las respuestas existentes quedaron como nivel 1.
+
+### Prueba de la interfaz en un navegador (RF-ANI-007)
+Comentario → respuesta de Juan → dos respuestas a Juan (Ana, y Leo con `<b>Gracias!</b>`):
+- Las dos respuestas de nivel 2 quedaron **dentro** de la de Juan, en orden; el comentario tiene una
+  sola respuesta directa.
+- **0 botones «Responder»** dentro del nivel 2 (RF-ANI-007).
+- `<b>` mostrado como texto: 0 elementos creados. Sin errores en la consola.

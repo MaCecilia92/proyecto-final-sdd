@@ -29,7 +29,7 @@ un comentario**, más la consulta que los muestra juntos.
 **Fuera (próximas iteraciones, con su propia spec)**
 - Borrar o editar comentarios y respuestas. Sin autenticación no hay forma de comprobar la
   autoría, así que el borrado queda fuera hasta que exista (ver ADR-003).
-- Responder a una respuesta (más de un nivel de anidación).
+- Responder a una respuesta (más de un nivel de anidación). → Lo agrega la [spec 003](../003-respuestas-anidadas/requirements.md).
 - Usuarios, sesiones, moderación, paginación, notificaciones.
 
 ## 3. Reglas de negocio
@@ -40,7 +40,7 @@ un comentario**, más la consulta que los muestra juntos.
 | RN-002 | El **contenido** es obligatorio y tiene como máximo **1000 caracteres**. |
 | RN-003 | Antes de validar, se recortan los espacios del principio y del final. Un texto que solo tiene espacios cuenta como vacío. |
 | RN-004 | Los largos se cuentan en **caracteres**, no en bytes («ñ», tildes y emojis cuentan como uno). |
-| RN-005 | Una respuesta pertenece a **un solo comentario existente**. Hay un único nivel: no se responde a una respuesta. |
+| RN-005 | Una respuesta pertenece a **un solo comentario existente**. ~~Hay un único nivel: no se responde a una respuesta.~~ **Modificada por la spec 003** ([RN-ANI-001](../003-respuestas-anidadas/requirements.md)): hay dos niveles. |
 | RN-006 | Todo texto ingresado por un usuario se muestra **como texto**: nunca se interpreta como HTML ni se ejecuta. |
 | RN-007 | El orden de la conversación es: comentarios del **más reciente al más antiguo**; dentro de cada comentario, respuestas del **más antiguo al más reciente** (se leen como un hilo). Si dos tienen la misma fecha, desempata el orden de alta. |
 | RN-008 | Un pedido rechazado **no guarda nada**. |
@@ -120,5 +120,5 @@ un comentario**, más la consulta que los muestra juntos.
 
 | ID | Duda | Estado |
 |---|---|---|
-| DA-01 | ¿Se va a necesitar responder a respuestas? | Fuera de esta versión (RN-005). Si se pide, se escribe una spec nueva y un ADR que revise ADR-001. |
+| DA-01 | ¿Se va a necesitar responder a respuestas? | **Resuelta** por la [spec 003](../003-respuestas-anidadas/requirements.md) y el ADR-005: hasta dos niveles. |
 | DA-02 | ¿Cómo se comprueba la autoría para borrar? | Bloqueado hasta tener autenticación (ADR-003). |

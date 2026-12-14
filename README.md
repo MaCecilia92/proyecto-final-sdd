@@ -6,10 +6,12 @@ cada línea de código sale de un requisito escrito en EARS, de una decisión re
 que se escribió antes.
 
 **Entrega 1:** publicar un comentario y responder a un comentario.
+**Entrega 2:** responder a una respuesta (segundo nivel de respuestas).
 
 ```
-php tests/auditoria_trazabilidad.php   →  PASA  (21 criterios con test · 10 requisitos trazados)
-php tests/run.php                      →  PASA  (21/21)
+php tests/auditoria_trazabilidad.php   →  PASA  (2 specs · 31 criterios con test · 17 requisitos trazados)
+php tests/run.php                      →  PASA  (31/31)
+bash tests/verificar_migraciones.sh    →  PASA
 ```
 
 ---
@@ -21,12 +23,12 @@ Es el orden en que se encara un pedido nuevo. Entre paréntesis, la semana del c
 | # | Fase | Artefactos en este repo |
 |---|---|---|
 | 0 | **Diagnóstico:** por qué falla el vibe coding (S1–S2) | [`docs/00-diagnostico-base.md`](docs/00-diagnostico-base.md): 8 síntomas reales de la versión base |
-| 1 | **Especificar el requisito en EARS** (S3) | [`specs/001-conversacion/requirements.md`](specs/001-conversacion/requirements.md): 10 requisitos, 8 reglas, 21 criterios |
-| 2 | **Diseñar y registrar la decisión (ADR)** (S4) | [`design.md`](specs/001-conversacion/design.md) (D-01…D-11) y [`docs/adr/`](docs/adr/) (ADR-001…004) |
+| 1 | **Especificar el requisito en EARS** (S3) | [`specs/001-conversacion/requirements.md`](specs/001-conversacion/requirements.md) y [`specs/003-respuestas-anidadas/requirements.md`](specs/003-respuestas-anidadas/requirements.md): 17 requisitos, 31 criterios |
+| 2 | **Diseñar y registrar la decisión (ADR)** (S4) | [`design.md` 001](specs/001-conversacion/design.md) (D-01…D-11), [`design.md` 003](specs/003-respuestas-anidadas/design.md) (D-12…D-17) y [`docs/adr/`](docs/adr/) (ADR-001…005) |
 | 3 | **Dar contexto y reglas al agente** (S5, S8) | [`AGENTS.md`](AGENTS.md), [`api/AGENTS.md`](api/AGENTS.md), skills [`migracion-sql`](.claude/skills/migracion-sql/SKILL.md) y [`feature-sdd`](.claude/skills/feature-sdd/SKILL.md) |
 | 4 | **Planificar y ejecutar con datos reales** (S6, S7, S9, S10) | [`plan-conexion-mcp.md`](docs/plan-conexion-mcp.md), [`.mcp.json`](.mcp.json), [`plan-orquestacion.md`](docs/plan-orquestacion.md), [`memoria-hitl.md`](docs/memoria-hitl.md), [`.claude/settings.json`](.claude/settings.json) |
-| 5 | **Verificar con gate y auditoría** (S11) | [`tests/`](tests/) y [`.github/workflows/gate.yml`](.github/workflows/gate.yml) |
-| 6 | **Registrar y entregar con trazabilidad** (S12) | [`trazabilidad.md`](specs/001-conversacion/trazabilidad.md), [`registro-iteraciones.md`](docs/registro-iteraciones.md) |
+| 5 | **Verificar con gate y auditoría** (S11) | [`tests/`](tests/) (evaluador, auditoría y migraciones) y [`.github/workflows/gate.yml`](.github/workflows/gate.yml) |
+| 6 | **Registrar y entregar con trazabilidad** (S12) | `trazabilidad.md` de [001](specs/001-conversacion/trazabilidad.md) y [003](specs/003-respuestas-anidadas/trazabilidad.md), [`registro-iteraciones.md`](docs/registro-iteraciones.md) |
 
 ### Qué técnica resuelve qué problema
 
@@ -59,6 +61,10 @@ CREATE DATABASE app_comentarios_sdd CHARACTER SET utf8mb4 COLLATE utf8mb4_unicod
 USE app_comentarios_sdd;
 -- y después ejecutá el contenido de sql/schema.sql
 ```
+**¿Ya tenías la base de la entrega 1?** No la reinstales: ejecutá
+`sql/migraciones/20261214_003_respuestas_anidadas.sql` sobre ella. Agrega el segundo nivel sin tocar
+los datos.
+
 Por defecto se conecta como `root` sin contraseña a `127.0.0.1:3306`. Para cambiarlo, mirá
 [`.env.example`](.env.example).
 
@@ -72,6 +78,7 @@ Abrí <http://localhost:8080>. En XAMPP también funciona copiando la carpeta a 
 ```bash
 php tests/auditoria_trazabilidad.php   # no necesita base
 php tests/run.php                      # crea y BORRA la base app_comentarios_test
+bash tests/verificar_migraciones.sh    # necesita el cliente mysql
 ```
 El evaluador levanta la API con el servidor integrado de PHP y le habla por HTTP, como lo haría
 la interfaz. Para cambiar el usuario o la contraseña: `DB_USER=… DB_PASS=… php tests/run.php`.
@@ -97,9 +104,11 @@ PHP 8 · MySQL 8 · HTML + CSS + JS vanilla. **Sin frameworks, sin bundlers, sin
 ├── js/conversacion.js              interfaz (textContent, nunca innerHTML)
 ├── css/style.css
 ├── sql/
-│   ├── schema.sql                  tablas comentario + respuesta
+│   ├── schema.sql                  tablas comentario + respuesta (dos niveles)
+│   ├── migraciones/                cambios de esquema para bases existentes
 │   └── usuario_mcp_lectura.sql     usuario de solo lectura para el MCP
 ├── specs/001-conversacion/         requirements · design · trazabilidad
+├── specs/003-respuestas-anidadas/  segundo nivel de respuestas
 ├── docs/                           diagnóstico, ADR, MCP, orquestación, memoria/HITL, registro
 ├── tests/                          evaluador externo + auditoría (el agente no los toca)
 ├── .claude/                        settings.json (permisos) y skills
@@ -114,6 +123,7 @@ PHP 8 · MySQL 8 · HTML + CSS + JS vanilla. **Sin frameworks, sin bundlers, sin
 | `GET api/conversacion.php` | `200` con los comentarios y sus respuestas |
 | `POST` `{accion: "publicar_comentario", autor, contenido}` | `201 {id}` · `400` |
 | `POST` `{accion: "publicar_respuesta", comentario_id, autor, contenido}` | `201 {id}` · `400` · `404` |
+| `POST` `{accion: "publicar_respuesta", comentario_id, respuesta_padre_id, autor, contenido}` | nivel 2: `201` · `400 NIVEL_MAXIMO` · `404` |
 | Cualquier otro método | `405` |
 
 Detalle completo en [`design.md` §4](specs/001-conversacion/design.md#4-contrato-de-la-api).
@@ -168,14 +178,14 @@ escribe a mano, así que cualquiera puede poner «María». La **DA-02** es la �
 pregunta sin resolver. La entrega 002 sería agregar usuarios y, recién con eso, el borrado de lo
 propio.
 
-**003 · Respuestas a respuestas: revisa ADR-001 (DA-01)**
+**003 · Respuestas a respuestas: revisa ADR-001 (DA-01)** · ✅ **Hecha**
 
-Hoy se puede responder a un comentario, pero no a una respuesta: hay un solo nivel. Fue una
-decisión a propósito, registrada en el [**ADR-001**](docs/adr/ADR-001-tabla-respuesta.md). Las
-respuestas van en su propia tabla, que solo puede apuntar a comentarios. La **DA-01** es la duda
-abierta que pregunta si algún día va a hacer falta anidar más. Si se pide, hay que **revisar** el
-ADR-001, es decir, escribir un ADR nuevo que lo reemplace y cambiar la base de datos, porque la
-estructura actual no lo permite.
+Hoy se puede responder a un comentario y también a una respuesta: hay dos niveles. Para llegar ahí
+se siguió exactamente lo que decía esta hoja de ruta: la [spec 003](specs/003-respuestas-anidadas/requirements.md)
+resolvió la DA-01, y el [**ADR-005**](docs/adr/ADR-005-segundo-nivel-de-respuestas.md) reemplazó la
+parte del ADR-001 que fijaba un solo nivel. La base se actualiza con una migración que no toca los
+datos existentes. No se puede responder a una respuesta de segundo nivel: si algún día hace falta
+un tercero, va en otra spec (DA-ANI-01).
 
 En pocas palabras, cada próxima entrega queda conectada con la decisión que la limita hoy y con la
 duda donde se anotó.

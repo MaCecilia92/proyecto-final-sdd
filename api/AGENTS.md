@@ -12,5 +12,9 @@ Complementa al `AGENTS.md` de la raíz. Vale solo para archivos dentro de `api/`
   un error. No tocan la base. *(origen: D-05)*
 - Una respuesta solo se guarda después de comprobar que existe el comentario, y la clave foránea
   es la segunda barrera. *(origen: RF-RES-002, D-09)*
+- Una respuesta de nivel 2 solo se guarda si su padre existe, es del mismo comentario y es de
+  nivel 1. La base garantiza lo primero y lo segundo (clave foránea compuesta); **la profundidad
+  la garantiza solo el código**, así que no la quites ni la muevas sin un ADR.
+  *(origen: ADR-005, RF-ANI-002, CA-ANI-03)*
 - Ante una excepción de PDO: `error_log` con el detalle y `500 ERROR_INTERNO` al cliente.
   *(origen: design.md §4)*

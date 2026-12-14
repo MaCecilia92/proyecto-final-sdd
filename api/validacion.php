@@ -59,6 +59,21 @@ function validar_comentario_id($valor): array
     return validacion_error('comentario_id', 'El comentario al que respondés no es válido.');
 }
 
+/** Spec 003 (RF-ANI-004): opcional. Ausente o null = nivel 1; si no, entero positivo. */
+function validar_respuesta_padre_id($valor): array
+{
+    if ($valor === null) {
+        return validacion_ok(null);
+    }
+    if (is_int($valor) && $valor > 0) {
+        return validacion_ok($valor);
+    }
+    if (is_string($valor) && preg_match('/^[1-9][0-9]{0,9}$/', $valor) === 1) {
+        return validacion_ok((int) $valor);
+    }
+    return validacion_error('respuesta_padre_id', 'La respuesta a la que contestás no es válida.');
+}
+
 /**
  * Valida varios campos y devuelve el primer error, o todos los valores normalizados.
  * @param array<string, array> $resultados  campo => resultado de un validar_*

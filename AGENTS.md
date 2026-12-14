@@ -6,8 +6,8 @@
 
 ## Antes de empezar cualquier tarea
 
-1. Leé la spec que corresponde: `specs/001-conversacion/requirements.md` (el qué) y `design.md`
-   (el cómo). **Si algo choca con la spec, gana la spec**; avisá la contradicción en vez de
+1. Leé las specs que corresponden en `specs/NNN-…/`: `requirements.md` (el qué) y `design.md`
+   (el cómo). Una spec posterior puede modificar una regla de otra anterior, y lo dice explícitamente. **Si algo choca con la spec, gana la spec**; avisá la contradicción en vez de
    resolverla solo. *(origen: README · Qué decide qué)*
 2. Consultá la memoria del proyecto (Engram) buscando el módulo o el requisito que vas a tocar.
    Si una memoria contradice la spec, gana la spec. *(origen: docs/memoria-hitl.md, protocolo)*

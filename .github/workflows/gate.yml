@@ -50,6 +50,9 @@ jobs:
       - name: Evaluador externo (criterios de aceptación contra MySQL real)
         run: php tests/run.php
 
+      - name: Migraciones (base de la entrega 1 con datos → esquema actual)
+        run: bash tests/verificar_migraciones.sh
+
       - name: Log del servidor si algo falló
         if: failure()
         run: cat /tmp/servidor_test.log || true
