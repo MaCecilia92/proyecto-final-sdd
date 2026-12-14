@@ -49,7 +49,13 @@ foreach (glob("{$raiz}/tests/casos_*.php") as $f) {
 $controles++;
 $ca_spec  = ids('/CA-[A-Z]{3}-\d{2}/', $requisitos);
 preg_match_all("/caso\('(CA-[A-Z]{3}-\d{2})'/", $tests, $m);
-$ca_tests = array_values(array_unique($m[1]));
+// ADR-007: los tests de navegador del front también verifican criterios: test('CA-… ') o test(`CA-… `)
+$tests_front = '';
+foreach (glob("{$raiz}/tests/frontend/*.spec.js") as $f) {
+    $tests_front .= leer($f);
+}
+preg_match_all("/\btest\(\s*['`](CA-[A-Z]{3}-\d{2})\s/", $tests_front, $mf);
+$ca_tests = array_values(array_unique(array_merge($m[1], $mf[1])));
 foreach (array_diff($ca_spec, $ca_tests) as $id) {
     $problemas[] = "{$id} está en requirements.md pero no tiene test.";
 }

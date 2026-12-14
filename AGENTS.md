@@ -2,7 +2,17 @@
 
 > **Fase 3 del método · Dar contexto y reglas al agente (S5, S8).** Solo hay reglas que valen
 > para **toda** tarea. Cada una dice de dónde sale. Lo que aplica a una situación puntual está en un
-> Skill (`.claude/skills/`). Reglas de la capa de aplicación: [`api/AGENTS.md`](api/AGENTS.md).
+> Skill (`.claude/skills/`). Lo que vale para una sola capa está en el `AGENTS.md` de su carpeta.
+
+## Reglas por capa y agentes
+
+| Capa | Reglas | Agente | Puede tocar | Job del gate |
+|---|---|---|---|---|
+| Backend | [`api/AGENTS.md`](api/AGENTS.md) | [`backend`](.claude/agents/backend.md) | `api/`, `sql/`, `config.php` | `backend` |
+| Frontend | [`js/AGENTS.md`](js/AGENTS.md) | [`frontend`](.claude/agents/frontend.md) | `js/`, `css/`, `index.html` | `frontend` |
+
+Lo que comparten las dos capas, y por eso **no** puede cambiar un agente solo, es el contrato de
+la API y la regla de validación (ver `docs/plan-orquestacion.md`). *(origen: S9)*
 
 ## Antes de empezar cualquier tarea
 
@@ -17,7 +27,8 @@
 ## Stack
 
 - PHP 8 + MySQL 8 + HTML/CSS/JS **vanilla**. Sin frameworks, sin bundlers, sin Composer, sin npm,
-  sin CDN. *(origen: design.md §1)*
+  sin CDN en la app. Única excepción: npm en `tests/frontend/`, solo para los tests de navegador.
+  *(origen: design.md §1, ADR-007)*
 - No crees archivos ni módulos que no estén en la tabla de módulos de `design.md`. Si hace falta
   uno, primero se agrega la decisión. *(origen: design.md §3)*
 
@@ -28,8 +39,6 @@
 - Largos con `mb_strlen`; recortar con `recortar_texto()` (no `trim`, que solo conoce espacios ASCII)
   **antes** de validar; un texto está vacío si no tiene caracteres visibles (`tiene_caracter_visible()`),
   nunca con `empty()`. *(origen: D-06, D-18, D-19, ADR-006, diagnóstico #1 y #2)*
-- En `js/`, el texto de usuario se asigna solo con `textContent`. **Prohibido** asignar a
-  `innerHTML` o `outerHTML`, o usar `insertAdjacentHTML`. *(origen: ADR-002)*
 - No agregues DELETE ni edición. *(origen: ADR-003)*
 - Los mensajes al usuario van en español rioplatense; el detalle técnico de un error va al log,
   nunca a la respuesta HTTP. *(origen: design.md §4)*
@@ -44,7 +53,8 @@
   *(origen: ADR-004)*
 - Tope de **5 iteraciones** por criterio. Si en la quinta sigue fallando, pará y registrá qué
   probaste en `docs/registro-iteraciones.md`. *(origen: S6, condición de corte)*
-- Terminado = `php tests/run.php` termina en `PASA` **y** la auditoría de trazabilidad pasa.
+- Terminado = los tres jobs del gate en verde: `backend` (`php tests/run.php` y migraciones),
+  `frontend` (`npm test` en `tests/frontend/`) e `integracion` (auditoría de trazabilidad).
   *(origen: gate de CI, S11)*
 - Cambios de esquema: usá el Skill `migracion-sql`. Feature nueva: usá el Skill `feature-sdd`.
 

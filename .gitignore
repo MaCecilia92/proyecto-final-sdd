@@ -5,3 +5,6 @@
 .DS_Store
 .idea/
 .vscode/
+tests/frontend/node_modules/
+tests/frontend/test-results/
+tests/frontend/playwright-report/

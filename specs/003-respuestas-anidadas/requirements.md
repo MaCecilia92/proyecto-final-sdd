@@ -77,9 +77,10 @@ Comentario                     ← spec 001
 | CA-ANI-08 | un comentario C | se responde a C sin `respuesta_padre_id` (o con `null`) | se guarda como nivel 1, igual que en la spec 001 |
 | CA-ANI-09 | dos comentarios A y B, y una respuesta RA dentro de A | se intenta insertar **directo en la base** una respuesta de B con padre RA | la base la rechaza (segunda barrera de RN-ANI-002) |
 | CA-ANI-10 | una respuesta R1 con una respuesta S1 | se consulta la conversación | S1 no aparece en la lista de respuestas directas del comentario |
+| CA-ANI-11 | en pantalla, un comentario con una respuesta R1 y una respuesta de nivel 2 S1 | se dibuja la conversación | R1 tiene el botón «Responder» y S1 no; S1 aparece dentro de R1 |
 
-> RF-ANI-007 (la interfaz no muestra «Responder» en el nivel 2) se verifica en la prueba de
-> navegador del registro de iteraciones, porque el evaluador no ejecuta JavaScript.
+> CA-ANI-11 lo verifica el test de navegador `tests/frontend/interfaz.spec.js` (job `frontend`),
+> porque el evaluador de PHP no ejecuta JavaScript.
 
 ## 6. Dudas abiertas
 

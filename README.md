@@ -10,9 +10,10 @@ que se escribió antes.
 **Entrega 3:** validación del contenido: no se aceptan textos vacíos, ni los que solo tienen espacios o caracteres invisibles.
 
 ```
-php tests/auditoria_trazabilidad.php   →  PASA  (3 specs · 44 criterios con test · 23 requisitos trazados)
-php tests/run.php                      →  PASA  (44/44)
-bash tests/verificar_migraciones.sh    →  PASA
+php tests/auditoria_trazabilidad.php   →  PASA  (3 specs · 46 criterios con test · 23 requisitos trazados)
+php tests/run.php                      →  PASA  (44/44)   backend
+bash tests/verificar_migraciones.sh    →  PASA            backend
+cd tests/frontend && npm test          →  PASA  (9/9)     frontend
 ```
 
 ---
@@ -26,9 +27,9 @@ Es el orden en que se encara un pedido nuevo. Entre paréntesis, la semana del c
 | 0 | **Diagnóstico:** por qué falla el vibe coding (S1–S2) | [`docs/00-diagnostico-base.md`](docs/00-diagnostico-base.md): 8 síntomas reales de la versión base |
 | 1 | **Especificar el requisito en EARS** (S3) | [001](specs/001-conversacion/requirements.md), [002](specs/002-validacion-contenido/requirements.md) y [003](specs/003-respuestas-anidadas/requirements.md): 23 requisitos, 44 criterios |
 | 2 | **Diseñar y registrar la decisión (ADR)** (S4) | [`design.md` 001](specs/001-conversacion/design.md) (D-01…D-11), [`design.md` 003](specs/003-respuestas-anidadas/design.md) (D-12…D-17), [`design.md` 002](specs/002-validacion-contenido/design.md) (D-18…D-23) y [`docs/adr/`](docs/adr/) (ADR-001…006) |
-| 3 | **Dar contexto y reglas al agente** (S5, S8) | [`AGENTS.md`](AGENTS.md), [`api/AGENTS.md`](api/AGENTS.md), skills [`migracion-sql`](.claude/skills/migracion-sql/SKILL.md) y [`feature-sdd`](.claude/skills/feature-sdd/SKILL.md) |
+| 3 | **Dar contexto y reglas al agente** (S5, S8) | [`AGENTS.md`](AGENTS.md), reglas por capa en [`api/AGENTS.md`](api/AGENTS.md) y [`js/AGENTS.md`](js/AGENTS.md), agentes [`backend`](.claude/agents/backend.md) y [`frontend`](.claude/agents/frontend.md), skills [`migracion-sql`](.claude/skills/migracion-sql/SKILL.md) y [`feature-sdd`](.claude/skills/feature-sdd/SKILL.md) |
 | 4 | **Planificar y ejecutar con datos reales** (S6, S7, S9, S10) | [`plan-conexion-mcp.md`](docs/plan-conexion-mcp.md), [`.mcp.json`](.mcp.json), [`plan-orquestacion.md`](docs/plan-orquestacion.md), [`memoria-hitl.md`](docs/memoria-hitl.md), [`.claude/settings.json`](.claude/settings.json) |
-| 5 | **Verificar con gate y auditoría** (S11) | [`tests/`](tests/) (evaluador, auditoría y migraciones) y [`.github/workflows/gate.yml`](.github/workflows/gate.yml) |
+| 5 | **Verificar con gate y auditoría** (S11) | [`gate.yml`](.github/workflows/gate.yml) con tres jobs: `backend` (evaluador y migraciones), `frontend` ([tests de navegador](tests/frontend/), ADR-007) e `integracion` (auditoría) |
 | 6 | **Registrar y entregar con trazabilidad** (S12) | `trazabilidad.md` de [001](specs/001-conversacion/trazabilidad.md), [002](specs/002-validacion-contenido/trazabilidad.md) y [003](specs/003-respuestas-anidadas/trazabilidad.md), [`registro-iteraciones.md`](docs/registro-iteraciones.md) |
 
 ### Qué técnica resuelve qué problema
@@ -80,6 +81,9 @@ Abrí <http://localhost:8080>. En XAMPP también funciona copiando la carpeta a 
 php tests/auditoria_trazabilidad.php   # no necesita base
 php tests/run.php                      # crea y BORRA la base app_comentarios_test
 bash tests/verificar_migraciones.sh    # necesita el cliente mysql
+
+# Front: no necesita PHP ni base (la API se simula con el contrato)
+cd tests/frontend && npm ci && npx playwright install chromium && npm test
 ```
 El evaluador levanta la API con el servidor integrado de PHP y le habla por HTTP, como lo haría
 la interfaz. Para cambiar el usuario o la contraseña: `DB_USER=… DB_PASS=… php tests/run.php`.
@@ -88,10 +92,11 @@ la interfaz. Para cambiar el usuario o la contraseña: `DB_USER=… DB_PASS=… 
 
 ## ⚙️ Stack y estructura
 
-PHP 8 · MySQL 8 · HTML + CSS + JS vanilla. **Sin frameworks, sin bundlers, sin dependencias.**
+PHP 8 · MySQL 8 · HTML + CSS + JS vanilla. **Sin frameworks, sin bundlers, sin dependencias en la app.**
+La única dependencia es de desarrollo: Playwright, para los tests del front (ADR-007).
 
 ```
-├── AGENTS.md                       reglas para el agente (cada una con su origen)
+├── AGENTS.md                       reglas para toda tarea + tabla de capas y agentes
 ├── index.html                      formulario + conversación
 ├── config.php                      conexión desde variables de entorno
 ├── api/
@@ -102,7 +107,9 @@ PHP 8 · MySQL 8 · HTML + CSS + JS vanilla. **Sin frameworks, sin bundlers, sin
 │   ├── publicacion_respuesta.php   F-RES-001
 │   ├── consulta_conversacion.php   F-CON-001 (solo lectura)
 │   └── acceso_datos.php            único lugar con SQL (consultas preparadas)
-├── js/conversacion.js              interfaz (textContent, nunca innerHTML)
+├── js/
+│   ├── AGENTS.md                   reglas de la capa de interfaz
+│   └── conversacion.js             interfaz (textContent, nunca innerHTML)
 ├── css/style.css
 ├── sql/
 │   ├── schema.sql                  tablas comentario + respuesta (dos niveles)
@@ -112,8 +119,9 @@ PHP 8 · MySQL 8 · HTML + CSS + JS vanilla. **Sin frameworks, sin bundlers, sin
 ├── specs/002-validacion-contenido/ qué es un texto vacío (Unicode)
 ├── specs/003-respuestas-anidadas/  segundo nivel de respuestas
 ├── docs/                           diagnóstico, ADR, MCP, orquestación, memoria/HITL, registro
-├── tests/                          evaluador externo + auditoría (el agente no los toca)
-├── .claude/                        settings.json (permisos) y skills
+├── tests/                          evaluador, auditoría y migraciones (el agente no los toca)
+│   └── frontend/                   tests de navegador con Playwright (único lugar con npm)
+├── .claude/                        settings.json (permisos), skills y agents/ (backend, frontend)
 ├── .mcp.json                       MCP de MySQL (solo lectura) + Engram
 └── .github/workflows/gate.yml      gate de CI
 ```

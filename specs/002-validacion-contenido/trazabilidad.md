@@ -11,7 +11,7 @@
 | RF-VAL-003 | CA-VAL-08, CA-VAL-13 | `tests/casos_validacion.php` | `api/validacion.php` (`recortar_texto`) | D-19 |
 | RF-VAL-004 | CA-VAL-09, CA-VAL-11, CA-VAL-12 | `tests/casos_validacion.php` | `api/validacion.php` | D-18 |
 | RF-VAL-005 | CA-VAL-10 | `tests/casos_validacion.php` | `api/validacion.php` (`tiene_control_no_permitido`) | D-20 |
-| RF-VAL-006 | Prueba de navegador (`docs/registro-iteraciones.md`) | — (el evaluador no ejecuta JS) | `js/conversacion.js` (`validarTexto`) | D-22 |
+| RF-VAL-006 | CA-VAL-14 | `tests/frontend/interfaz.spec.js` (job `frontend`) | `js/conversacion.js` (`validarTexto`) | D-22, ADR-007 |
 
 ## Reglas de negocio → dónde se cumplen
 

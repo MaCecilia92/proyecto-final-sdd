@@ -13,7 +13,7 @@
 | RF-RES-002 | CA-RES-04 | `tests/casos_respuesta.php` | `api/publicacion_respuesta.php`, FK `fk_respuesta_comentario` | D-01, D-09 |
 | RF-RES-003 | CA-RES-05, CA-RES-06, CA-RES-07 | `tests/casos_respuesta.php` | `api/validacion.php` | D-05, D-06 |
 | RF-CON-001 | CA-CON-01, CA-CON-03 | `tests/casos_conversacion.php` | `api/consulta_conversacion.php`, `api/acceso_datos.php` | D-08 |
-| RF-CON-002 | CA-CON-02 | `tests/casos_conversacion.php` + auditoría (control 4) | `js/conversacion.js` | D-02, ADR-002 |
+| RF-CON-002 | CA-CON-02 | `tests/casos_conversacion.php` (API) + `tests/frontend/interfaz.spec.js` (interfaz) + auditoría (control 4) | `js/conversacion.js` | D-02, ADR-002 |
 | RF-API-001 | CA-API-01 | `tests/casos_conversacion.php` | `api/conversacion.php` | D-03, ADR-003 |
 | RF-API-002 | CA-API-02, CA-API-03 | `tests/casos_conversacion.php` | `api/conversacion.php` | D-04 |
 

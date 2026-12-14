@@ -39,6 +39,7 @@
 | `sql/schema.sql` | Crea las tablas `comentario` y `respuesta`. | D-01, D-09 | RN-005 |
 | `js/conversacion.js` | Formularios, llamadas a la API y dibujo de la conversación. | D-02 | RF-CON-002, RN-006 |
 | `tests/` | Evaluador externo y auditoría de trazabilidad. | D-11 | Todos los CA |
+| `tests/frontend/` | Tests de navegador del front con la API simulada (Playwright). | [ADR-007](../../docs/adr/ADR-007-tests-de-navegador.md) | CA-CON-02, CA-ANI-11, CA-VAL-14 |
 
 ## 4. Contrato de la API
 

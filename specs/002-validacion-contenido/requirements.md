@@ -91,9 +91,10 @@ En la interfaz, cada uno de estos aparece como una tarjeta de comentario **en bl
 | CA-VAL-11 | cualquier conversación | se publica «Línea 1`\n`Línea 2`\t`fin» | 201, y se guarda con el salto de línea y la tabulación |
 | CA-VAL-12 | cualquier conversación | se publica «ho`ZWNJ`la» | 201, y se guarda igual, con el carácter invisible interno |
 | CA-VAL-13 | cualquier conversación | se publican 1000 caracteres visibles rodeados de espacios duros | 201: los extremos se recortan **antes** de medir el largo |
+| CA-VAL-14 | el formulario de comentario, o el de una respuesta | se intenta enviar un texto de espacios duros, de espacios de ancho cero o con un carácter de control | se muestra el aviso, se marca el campo y **no sale ningún pedido** al servidor |
 
-> RF-VAL-006 (aviso en la interfaz sin enviar el pedido) se verifica en la prueba de navegador del
-> registro de iteraciones, porque el evaluador no ejecuta JavaScript.
+> CA-VAL-14 lo verifica el test de navegador `tests/frontend/interfaz.spec.js` (job `frontend`),
+> porque el evaluador de PHP no ejecuta JavaScript.
 
 ## 6. Dudas abiertas
 
